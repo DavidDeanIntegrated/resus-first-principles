@@ -348,19 +348,33 @@ describe('question reveal and references', () => {
     expect(link).toBeGreaterThan(plain);
   });
 
-  it('places explanation figures from the plain paragraph text when a link is present', async () => {
+  it('reports the chapter, principle and unimplemented diagram during rendering', async () => {
+    const container = await AstroContainer.create();
+    await expect(container.renderToString(SectionFrame, {
+      params: { slug: 'future-chapter' },
+      props: {
+        principle: { id: 'filling', title: 'Filling', body: ['A paragraph.'], diagram: 'future-curve', questions: [] },
+        numeral: 'I',
+        causeNames: {},
+        referenceNumbers: new Map(),
+      },
+    })).rejects.toThrow('Chapter "future-chapter", principle "filling": no renderer for diagram "future-curve"');
+  });
+
+  it('keeps figures with named paragraphs after a copyedit and renders their links', async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SectionFrame, {
+      params: { slug: 'adult-cardiac-arrest' },
       props: {
         principle: {
           id: 'coronary-cerebral-perfusion',
           title: 'PLACEHOLDER perfusion',
           explanation: [
             'Lead sentence without a figure.',
-            'The heart is a muscle that never rests in health. See [CPR mechanics](#principle-cpr-mechanics).',
-            'With that picture in place, the equation is a short summary of it.',
-            'Phase matters for a second reason, which has to do with the vessels themselves.',
-            'For the heart, the gradient that matters is coronary perfusion pressure during release.',
+            { id: 'coronary-oxygen-extraction', text: 'Edited opening. See [CPR mechanics](#principle-cpr-mechanics).' },
+            { id: 'coronary-pressure-equation', text: 'With that picture in place, the equation is a short summary of it.' },
+            { id: 'compression-and-release', text: 'Phase matters for a second reason, which has to do with the vessels themselves.' },
+            { id: 'heart-and-brain-gradients', text: 'For the heart, the gradient that matters is coronary perfusion pressure during release.' },
           ],
           questions: [],
         },
@@ -370,7 +384,7 @@ describe('question reveal and references', () => {
       },
     });
 
-    const heart = html.indexOf('The heart is a muscle that never rests in health');
+    const heart = html.indexOf('Edited opening');
     const link = html.indexOf('<a href="#principle-cpr-mechanics">CPR mechanics</a>');
     const circuit = html.indexOf('data-diagram="coronary-circuit"');
     const equation = html.indexOf('With that picture in place, the equation is a short summary of it.');

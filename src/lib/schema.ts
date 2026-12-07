@@ -153,12 +153,14 @@ export const workedExampleSchema = z.object({
   body: z.array(textSchema).min(1),
 });
 
+const chapterParagraphs = z.array(z.union([textSchema, z.object({ id: idSchema, text: textSchema })])).min(1);
+
 export const principleSchema = z.object({
   id: idSchema,
   parentId: idSchema.optional(),
   title: textSchema,
-  explanation: proseSchema.optional(),
-  body: z.array(textSchema).min(1).optional(),
+  explanation: z.union([textSchema, chapterParagraphs]).optional(),
+  body: chapterParagraphs.optional(),
   refs: refsSchema.optional(),
   questions: z.array(questionSchema).default([]),
   causes: z.array(causeSchema).min(1).optional(),
@@ -652,7 +654,7 @@ export const caseSchema = z
       if (principle.explanation != null) {
         checkLinks(asParagraphs(principle.explanation), ['principles', index, 'explanation']);
       }
-      checkLinks(principle.body, ['principles', index, 'body']);
+      checkLinks(asParagraphs(principle.body ?? []), ['principles', index, 'body']);
       checkLinks(principle.workedExample?.body, ['principles', index, 'workedExample', 'body']);
       if (principle.table) {
         checkLinks(principle.table.header, ['principles', index, 'table', 'header']);

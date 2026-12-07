@@ -35,7 +35,7 @@ Each topic module has:
 
 - `schemaVersion` (`1`), `id`, `slug`, `title`, `summary`, optional `shareDescription` (share-card and meta description, at most 160 characters; the page still shows `summary`, and uses `summary` for the meta description when `shareDescription` is omitted), and `contentStatus` (`placeholder`, `draft`, or `published`)
 - optional `strict` (`true` turns on the stricter question rules below for that file)
-- optional `reviewNote` (string), rendered as a review line under the case title
+- optional legacy `reviewNote` (string), used when the chapter has no structured review record
 - optional `references`: `{ id, label, url, note? }`. `url` is an absolute URL. `note` is optional.
 - optional `diagrams`: the diagram ids this chapter's sections may use. Omit it on adult cardiac arrest and shock; those two chapters already declare their ids in `chapterDiagramRegistry` (`src/lib/schema.ts`)
 - `principles`: `id`, `title`, optional `parentId` (another principle id; only one level of nesting), optional `explanation`, optional `body` (an array of paragraphs; inline markdown is allowed), optional `diagram` (a string id, or `{ id, caption, alt }`, and the id must be declared for this chapter), optional `refs` (reference ids), optional `questions`, optional `causes`, and optional `workedExample`
@@ -46,7 +46,7 @@ Each topic module has:
 - each example: `id`, `vignette`, `reasoning`, and optional `causeIds` (ids of coexisting causes)
 - `treatmentApproach`: ordered steps with `id`, `title`, `action`, `why`, `principleIds` pointing at principle ids, and optional `refs`
 
-`explanation`, `body`, `answer`, `reasoning`, `conclusion`, `causalChain`, `assumption`, `misconception`, `missingData`, worked-example `body`, and every cause text field (`failure`, `rhythm`, `causalChain`, `compressions`, `fix`, `bedside`, `mimics`, `limits`, plus example `vignette` and `reasoning`) are either one string or an array of strings, except `body` and worked-example `body`, which are always an array of strings. Each array entry is one paragraph. A string stays a single paragraph. The first sentence of a principle `explanation` is still the italic summary; further sentences and later array entries are the prose under the rule. When `explanation` is omitted, that summary is the first sentence of `body`. Inline markdown in `body` may use `` `code` ``, `*emphasis*`, `**strong**`, and links to `http(s)` URLs or to an anchor this page renders (`#principle-{id}`, `#cause-{id}`, `#question-{id}`, `#example-{id}`, `#worked-example-{id}`, `#step-{id}`, `#reference-{id}`).
+`explanation`, `body`, `answer`, `reasoning`, `conclusion`, `causalChain`, `assumption`, `misconception`, `missingData`, worked-example `body`, and every cause text field (`failure`, `rhythm`, `causalChain`, `compressions`, `fix`, `bedside`, `mimics`, `limits`, plus example `vignette` and `reasoning`) are either one string or an array of strings, except `body` and worked-example `body`, which are always an array of strings. A principle’s `explanation` or `body` array can also contain a named paragraph, written as `{ "id": "flow-during-cpr", "text": "…" }`. Each array entry is one paragraph. A string stays a single paragraph. The first sentence of a principle `explanation` is still the italic summary; further sentences and later array entries are the prose under the rule. When `explanation` is omitted, that summary is the first sentence of `body`. Inline markdown in `body` may use `` `code` ``, `*emphasis*`, `**strong**`, and links to `http(s)` URLs or to an anchor this page renders (`#principle-{id}`, `#cause-{id}`, `#question-{id}`, `#example-{id}`, `#worked-example-{id}`, `#step-{id}`, `#reference-{id}`).
 
 `parentId` must name another principle in the same file, and that principle must itself be a top-level part. A part and its subsections are the two supported levels. The contents list is generated from that hierarchy. There is no separate management-overview field: the overview is the `treatmentApproach` steps, in the same order, linking to `#step-{id}`.
 
@@ -61,6 +61,12 @@ The gate runs at build time, and an unclear signal is production. Vercel sets `V
 Adult cardiac arrest declares `pressure-gradient` and `compression-pause` (plain strings; the caption lives in the component). Shock declares `shock-circulation-gradients`, `shock-pressure-flow`, and `shock-fluid-response` (each section entry keeps `caption` and `alt`). A section whose diagram id is not declared for its chapter fails validation. Another chapter sets `diagrams` to its own ids instead of extending the shared enum.
 
 `src/lib/schema.ts` is the Zod schema. `npm run validate` checks every topic module against it, including principle links and reference ids. `astro build` runs that check first (`prebuild`) and the Astro content collection validates the same schema again, so a malformed file fails the build and CI.
+
+### Physician review
+
+Edit the clinical text in `src/content/cases/<slug>.json`. In adult cardiac arrest, edit the `text` of a named paragraph and keep its `id` with it if it moves. The inline figure follows that ID. Build the site to see the result. An unmatched figure anchor or a referenced diagram without a renderer stops the build.
+
+Record sign-off under the chapter slug in `src/data/chapter-reviews.json`. An independent physician who has completed the review can change `status` from `awaiting-review` to `reviewed` and supply their name in `reviewer` and the review date in `reviewedOn` (YYYY-MM-DD). Use `sourceNote` for separate source-check details. When a revision needs fresh review, set the status back to `awaiting-review` and remove the previous reviewer and date. Both reader-facing pages use this record. Keeping it outside the chapter file lets a reviewer sign off without changing the source file used for narration.
 
 ### Strict question shape
 

@@ -10,6 +10,7 @@ interface SectionLink {
 
 interface Props {
   sections: readonly SectionLink[];
+  hasReferences?: boolean;
 }
 
 const roots = sectionTree(Astro.props.sections);
@@ -58,6 +59,10 @@ const numerals = sectionNumerals(Astro.props.sections);
             </li>
           ))
         }
+        <li class="toc-part"><a href="#treatment-heading"><span class="toc-title">Approach to treatment</span></a></li>
+        {Astro.props.hasReferences && (
+          <li class="toc-part"><a href="#references-heading"><span class="toc-title">References</span></a></li>
+        )}
       </ol>
     </div>
   </details>

@@ -74,7 +74,7 @@ describe('link previews', () => {
     expect(caseHead).not.toContain(caseSummary);
     expect(caseHead).not.toContain('Shock: Pressure, Flow');
 
-    expect(home).toContain('Each resuscitation case is split into pathophysiology principles');
+    expect(home).toContain('Study resuscitation through the physiology behind each decision.');
     expect(casePage).toContain(`<h1>Adult cardiac arrest</h1>`);
     expect(casePage).toContain(`<p class="lede">${caseSummary}</p>`);
     expect(casePage.slice(casePage.indexOf('<body>'))).not.toContain(caseDescription);
