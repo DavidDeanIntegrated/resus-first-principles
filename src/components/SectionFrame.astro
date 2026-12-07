@@ -5,10 +5,9 @@ import MarkdownParagraphs from './MarkdownParagraphs.astro';
 import PrincipleDiagram from './PrincipleDiagram.astro';
 import PrincipleHeader from './PrincipleHeader.astro';
 import ProseParagraphs from './ProseParagraphs.astro';
-import { figuresForPrinciple, groupParagraphs, inlineFiguresAfter, primerAnchorErrors } from '../lib/figure-placement.ts';
-import { physiologyAnchorErrors } from '../lib/physiology-figures.ts';
+import { figuresForPrinciple, groupParagraphs, inlineFiguresAfter, inlineAnchorErrors } from '../lib/figure-placement.ts';
 import { stripInlineMarkdown } from '../lib/markdown.ts';
-import { asParagraphs, splitLead } from '../lib/prose.ts';
+import { paragraphText, splitLead } from '../lib/prose.ts';
 import { subheadBefore } from '../lib/section-layout.ts';
 import type { ReferenceMark } from '../lib/references.ts';
 import { diagramRefId, type Principle } from '../lib/schema.ts';
@@ -22,44 +21,42 @@ interface Props {
 }
 
 const { principle, numeral, marks, causeNames, referenceNumbers } = Astro.props;
-const explanation = principle.explanation ? asParagraphs(principle.explanation) : [];
+const explanation = typeof principle.explanation === 'string' ? [principle.explanation] : principle.explanation ?? [];
 const narrative = principle.body ?? [];
 let lead = '';
 let explanationLeadRest = '';
 let markdownLeadRest = '';
 
 if (explanation.length > 0) {
-  const split = splitLead(explanation[0] ?? '');
+  const split = splitLead(paragraphText(explanation[0]));
   lead = stripInlineMarkdown(split.lead);
   explanationLeadRest = split.rest;
 } else if (narrative.length > 0) {
-  const split = splitLead(narrative[0] ?? '');
+  const split = splitLead(paragraphText(narrative[0]));
   lead = stripInlineMarkdown(split.lead);
   markdownLeadRest = split.rest;
 }
 
-const anchorErrors = [
-  ...physiologyAnchorErrors(principle.id, [...explanation, ...narrative]),
-  ...primerAnchorErrors(principle.id, [...explanation, ...narrative]),
-];
+const cardiacFigures = Astro.params.slug === 'adult-cardiac-arrest';
+const anchorErrors = cardiacFigures ? inlineAnchorErrors(principle.id, [...explanation, ...narrative]) : [];
 if (anchorErrors.length > 0) throw new Error(anchorErrors.join('; '));
 
 const explanationGroups = groupParagraphs(
   explanation,
   (paragraph, index) => (index === 0 ? explanationLeadRest : paragraph),
-  (paragraph) => inlineFiguresAfter(principle.id, paragraph),
+  (paragraph) => cardiacFigures ? inlineFiguresAfter(principle.id, paragraph) : [],
 );
 const markdownGroups = groupParagraphs(
   narrative,
   (paragraph, index) => (explanation.length > 0 ? paragraph : index === 0 ? markdownLeadRest : paragraph),
-  (paragraph) => inlineFiguresAfter(principle.id, paragraph),
+  (paragraph) => cardiacFigures ? inlineFiguresAfter(principle.id, paragraph) : [],
 );
 const inlineFigureIds = new Set<string>([
   ...explanationGroups.flatMap((group) => group.figures),
   ...markdownGroups.flatMap((group) => group.figures),
 ]);
 const attachedDiagram = diagramRefId(principle.diagram);
-const leadSubhead = subheadBefore(principle.id, explanation[0] ?? narrative[0] ?? '');
+const leadSubhead = subheadBefore(principle.id, paragraphText(explanation[0] ?? narrative[0] ?? ''));
 ---
 
 <PrincipleHeader
@@ -79,7 +76,7 @@ const leadSubhead = subheadBefore(principle.id, explanation[0] ?? narrative[0] ?
           </div>
         )}
         {group.figures.map((diagram) => (
-          <PrincipleDiagram diagram={diagram} causeNames={causeNames} />
+          <PrincipleDiagram principleId={principle.id} diagram={diagram} causeNames={causeNames} />
         ))}
       </>
     ))
@@ -93,7 +90,7 @@ const leadSubhead = subheadBefore(principle.id, explanation[0] ?? narrative[0] ?
           </div>
         )}
         {group.figures.map((diagram) => (
-          <PrincipleDiagram diagram={diagram} causeNames={causeNames} />
+          <PrincipleDiagram principleId={principle.id} diagram={diagram} causeNames={causeNames} />
         ))}
       </>
     ))
@@ -111,12 +108,12 @@ const leadSubhead = subheadBefore(principle.id, explanation[0] ?? narrative[0] ?
   }
   {
     principle.diagram && attachedDiagram && !inlineFigureIds.has(attachedDiagram) && (
-      <PrincipleDiagram diagram={principle.diagram} causeNames={causeNames} />
+      <PrincipleDiagram principleId={principle.id} diagram={principle.diagram} causeNames={causeNames} />
     )
   }
   {
-    figuresForPrinciple(principle.id).map((diagram) => (
-      <PrincipleDiagram diagram={diagram} causeNames={causeNames} />
+    cardiacFigures && figuresForPrinciple(principle.id).map((diagram) => (
+      <PrincipleDiagram principleId={principle.id} diagram={diagram} causeNames={causeNames} />
     ))
   }
   {

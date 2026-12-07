@@ -21,7 +21,7 @@ function updateSpy(): void {
   toc.classList.toggle('is-spying', desktopQuery.matches);
   const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const marker = pad + 12;
-  const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#principle-"]')];
+  const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
   let currentId = '';
   for (const link of links) {
     const heading = document.getElementById(link.hash.slice(1));

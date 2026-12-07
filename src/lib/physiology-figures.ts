@@ -27,8 +27,8 @@ export interface PhysiologyFigure {
   file: string;
   principleId: string;
   scrollLabel: string;
-  /** The figure follows the paragraph that starts with this sentence. Omit to follow the whole prose block. */
-  afterParagraphStartsWith?: string;
+  /** The figure follows this named paragraph. Omit to follow the whole prose block. */
+  paragraphId?: string;
   caption: string;
   alt: string;
   sources: readonly string[];
@@ -36,27 +36,27 @@ export interface PhysiologyFigure {
 
 const placement: Record<
   PhysiologyFigureId,
-  { principleId: string; scrollLabel: string; afterParagraphStartsWith?: string }
+  { principleId: string; scrollLabel: string; paragraphId?: string }
 > = {
   '01-oxygen-delivery': {
     principleId: 'normal-circulation',
     scrollLabel: 'Oxygen delivery diagram',
-    afterParagraphStartsWith: 'During CPR the first factor is the limiting one.',
+    paragraphId: 'flow-during-cpr',
   },
   '02-after-the-shock': {
     principleId: 'after-shock',
     scrollLabel: 'After the shock diagram',
-    afterParagraphStartsWith: 'Two mechanisms look the same on a single rhythm check.',
+    paragraphId: 'persistent-and-recurrent-vf',
   },
   '03-two-pressure-gradients': {
     principleId: 'oxygenation-without-hyperventilation',
     scrollLabel: 'Two pressure gradients diagram',
-    afterParagraphStartsWith: 'Every positive-pressure breath is also a circulatory event.',
+    paragraphId: 'positive-pressure-breath',
   },
   '04-gas-trapping': {
     principleId: 'peri-intubation',
     scrollLabel: 'Gas trapping diagram',
-    afterParagraphStartsWith: 'Gas trapping adds a fourth mechanism.',
+    paragraphId: 'incomplete-expiration',
   },
   '05-reading-capnography': {
     principleId: 'monitoring',
@@ -88,7 +88,7 @@ export const physiologyFigures: readonly PhysiologyFigure[] = physiologyFigureId
     file,
     principleId: place.principleId,
     scrollLabel: place.scrollLabel,
-    afterParagraphStartsWith: place.afterParagraphStartsWith,
+    paragraphId: place.paragraphId,
     caption: entry.caption,
     alt: entry.alt,
     sources: entry.sources,
@@ -109,12 +109,4 @@ export function physiologyFigure(id: PhysiologyFigureId): PhysiologyFigure {
 
 export function physiologySvgSource(file: string): string {
   return readFileSync(join(assetDir, file), 'utf8');
-}
-
-export function physiologyAnchorErrors(principleId: string, paragraphs: readonly string[]): string[] {
-  return physiologyFigures.flatMap((figure) => {
-    if (figure.principleId !== principleId || !figure.afterParagraphStartsWith) return [];
-    const hits = paragraphs.filter((paragraph) => paragraph.startsWith(figure.afterParagraphStartsWith ?? ''));
-    return hits.length === 1 ? [] : [`${figure.id} matched ${hits.length} paragraphs in ${principleId}`];
-  });
 }

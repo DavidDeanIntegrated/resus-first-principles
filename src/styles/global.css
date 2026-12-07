@@ -1330,6 +1330,12 @@ h2 {
   max-width: var(--measure);
 }
 
+.case-review {
+  margin-block: var(--s1);
+  font-size: var(--text-small);
+  font-style: italic;
+}
+
 .status {
   display: inline-block;
   margin-left: var(--s2);

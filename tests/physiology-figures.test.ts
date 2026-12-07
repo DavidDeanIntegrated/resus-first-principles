@@ -2,15 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { figuresForPrinciple, inlineFiguresAfter } from '../src/lib/figure-placement.ts';
+import { figuresForPrinciple, inlineFiguresAfter, inlineAnchorErrors } from '../src/lib/figure-placement.ts';
 import {
-  physiologyAnchorErrors,
   physiologyFigure,
   physiologyFigures,
   physiologySvgSource,
 } from '../src/lib/physiology-figures.ts';
 import { preparePhysiologySvg, recolorPhysiologySvg, svgText } from '../src/lib/physiology-svg.ts';
-import { asParagraphs } from '../src/lib/prose.ts';
+import { paragraphText } from '../src/lib/prose.ts';
 import type { CaseDocument } from '../src/lib/schema.ts';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -28,50 +27,26 @@ describe('physiology figure assets', () => {
     }
     for (const principle of document.principles) {
       const paragraphs = [
-        ...(principle.explanation ? asParagraphs(principle.explanation) : []),
+        ...(typeof principle.explanation === 'string' ? [principle.explanation] : principle.explanation ?? []),
         ...(principle.body ?? []),
       ];
-      expect(physiologyAnchorErrors(principle.id, paragraphs)).toEqual([]);
+      expect(inlineAnchorErrors(principle.id, paragraphs)).toEqual([]);
     }
-    expect(inlineFiguresAfter('normal-circulation', 'During CPR the first factor is the limiting one. Cardiac output')).toEqual([
-      '01-oxygen-delivery',
-    ]);
-    expect(inlineFiguresAfter('oxygenation-without-hyperventilation', 'Every positive-pressure breath is also a circulatory event.')).toEqual([
-      '03-two-pressure-gradients',
-    ]);
     expect(figuresForPrinciple('oxygenation-without-hyperventilation')).toEqual([]);
     expect(figuresForPrinciple('monitoring')).toEqual(['05-reading-capnography']);
     expect(figuresForPrinciple('post-rosc-physiology')).toEqual(['06-after-rosc']);
     expect(figuresForPrinciple('reversible-causes')).toEqual(['reversible-cause-overlap']);
     expect(figuresForPrinciple('coronary-cerebral-perfusion')).toEqual([]);
-    expect(
-      inlineFiguresAfter('coronary-cerebral-perfusion', 'The heart is a muscle that never rests in health'),
-    ).toEqual(['coronary-circuit']);
-    expect(
-      inlineFiguresAfter(
-        'coronary-cerebral-perfusion',
-        'With that picture in place, the equation is a short summary of it.',
-      ),
-    ).toEqual(['pressure-pairs']);
-    expect(
-      inlineFiguresAfter(
-        'coronary-cerebral-perfusion',
-        'Phase matters for a second reason, which has to do with the vessels themselves.',
-      ),
-    ).toEqual(['compression-release']);
-    expect(
-      inlineFiguresAfter(
-        'coronary-cerebral-perfusion',
-        'For the heart, the gradient that matters is coronary perfusion pressure',
-      ),
-    ).toEqual(['pressure-gradient']);
+    expect(inlineFiguresAfter('coronary-cerebral-perfusion', {
+      id: 'coronary-oxygen-extraction', text: 'Edited by the reviewer.',
+    })).toEqual(['coronary-circuit']);
   });
 
   it('keeps the oxygen figure between the CPR paragraph and the held-constant paragraph', () => {
     const principle = document.principles.find((item) => item.id === 'normal-circulation');
     const paragraphs = principle?.body ?? [];
-    const cpr = paragraphs.findIndex((paragraph) => paragraph.startsWith('During CPR the first factor'));
-    const held = paragraphs.findIndex((paragraph) => paragraph.startsWith('Held constant in these predictions'));
+    const cpr = paragraphs.findIndex((paragraph) => paragraphText(paragraph).startsWith('During CPR the first factor'));
+    const held = paragraphs.findIndex((paragraph) => paragraphText(paragraph).startsWith('Held constant in these predictions'));
     expect(cpr).toBeGreaterThanOrEqual(0);
     expect(held).toBeGreaterThan(cpr);
     const withFigures = paragraphs

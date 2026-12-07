@@ -1,3 +1,5 @@
+import { chapterReview } from '../src/lib/chapter-review.ts';
+import { paragraphText } from '../src/lib/prose.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,7 +64,7 @@ describe('shock article integration', () => {
         'Degree of obstruction; how quickly it can be relieved; how much the right ventricle has failed',
       ],
     ]);
-    expect(principle?.body?.some((paragraph) => paragraph.startsWith('**'))).toBe(false);
+    expect(principle?.body?.some((paragraph) => paragraphText(paragraph).startsWith('**'))).toBe(false);
   });
 
   it('restores the three figure entries and registers their ids', () => {
@@ -157,7 +159,7 @@ describe('shock page build', () => {
     const html = readFileSync(join(repoRoot, 'dist/cases/shock-pressure-flow/index.html'), 'utf8');
     expect(html).not.toContain('PLACEHOLDER FIXTURE');
     expect(html).not.toContain('PLACEHOLDER');
-    expect(html).toContain('Ready for physician review.');
+    expect(html).toContain(chapterReview('shock-pressure-flow'));
     expect(html).toContain(
       'Why pressure, flow, oxygen delivery, and congestion can tell different stories in adult shock, and how to use those differences to reason about resuscitation. Study material, not a protocol.',
     );

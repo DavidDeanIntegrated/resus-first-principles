@@ -1,3 +1,4 @@
+import { chapterReview } from '../src/lib/chapter-review.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,9 +40,7 @@ describe('static build output', () => {
     expect(casePage).not.toContain('PLACEHOLDER FIXTURE');
     expect(casePage).not.toContain('api.openai.com');
     expect(casePage).not.toContain('fonts.googleapis.com');
-    expect(casePage).toContain(
-      'Source-checked against AHA 2025; not yet independently physician-reviewed.',
-    );
+    expect(casePage).toContain(chapterReview('adult-cardiac-arrest'));
     expect(casePage).toContain('class="cause-nav"');
     expect(casePage).toContain('id="cause-hypovolemia"');
     expect(casePage).toContain('id="question-wide-slow-pea-unknown"');

@@ -1,0 +1,11 @@
+{
+  "adult-cardiac-arrest": {
+    "status": "awaiting-review",
+    "sourceNote": "Source-checked against AHA 2025."
+  },
+  "acute-respiratory-failure": { "status": "awaiting-review" },
+  "cardiogenic-pulmonary-edema": { "status": "awaiting-review" },
+  "physiologically-difficult-airway": { "status": "awaiting-review" },
+  "septic-shock": { "status": "awaiting-review" },
+  "shock-pressure-flow": { "status": "awaiting-review" }
+}

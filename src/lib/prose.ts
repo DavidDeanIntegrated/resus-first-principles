@@ -1,8 +1,15 @@
 /** A single paragraph, or one string per paragraph. */
 export type ProseText = string | readonly string[];
 
-export function asParagraphs(text: ProseText): string[] {
-  return typeof text === 'string' ? [text] : [...text];
+/** A named paragraph keeps its figure attached when an editor changes the wording or order. */
+export type Paragraph = string | { id: string; text: string };
+
+export function paragraphText(paragraph: Paragraph): string {
+  return typeof paragraph === 'string' ? paragraph : paragraph.text;
+}
+
+export function asParagraphs(text: string | readonly Paragraph[]): string[] {
+  return typeof text === 'string' ? [text] : text.map(paragraphText);
 }
 
 /** Split a committed explanation into its first sentence and the remainder. */

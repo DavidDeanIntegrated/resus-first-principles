@@ -52,7 +52,7 @@ def speak(text: str, rules) -> str:
 
 
 def principle_paras(p) -> list[str]:
-    paras = [p['title']] + p['body']
+    paras = [p['title']] + [item if isinstance(item, str) else item['text'] for item in p['body']]
     ex = p.get('workedExample')
     if ex:
         paras += [ex['title']] + ex['body']

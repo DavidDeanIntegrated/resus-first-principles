@@ -96,7 +96,7 @@ def clips(case):
     for n, top in enumerate(tops, 1):
         paras = []
         for p in [top] + [c for c in case['principles'] if c.get('parentId') == top['id']]:
-            paras += [p['title']] + p['body']
+            paras += [p['title']] + [item if isinstance(item, str) else item['text'] for item in p['body']]
             ex = p.get('workedExample')
             if ex:
                 paras += [ex['title']] + ex['body']

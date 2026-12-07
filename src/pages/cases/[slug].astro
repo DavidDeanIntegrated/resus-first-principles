@@ -8,6 +8,7 @@ import ReferenceList from '../../components/ReferenceList.astro';
 import SectionPart from '../../components/SectionPart.astro';
 import TreatmentStep from '../../components/TreatmentStep.astro';
 import { hasNarration, narrationFor } from '../../lib/narration.ts';
+import { chapterReview } from '../../lib/chapter-review.ts';
 import { loadCases } from '../../lib/cases.ts';
 import { chapterRobots } from '../../lib/publish.ts';
 import { marksFor, referenceNumbers } from '../../lib/references.ts';
@@ -53,19 +54,15 @@ const numeralRecord = Object.fromEntries(numerals);
   noindex={chapterRobots(entry.data.contentStatus) != null}
 >
   <div class="wrap">
-    <Contents sections={entry.data.principles} />
+    <Contents sections={entry.data.principles} hasReferences={Boolean(entry.data.references?.length)} />
     <div class="case-body">
       <section class="hero">
         <p class="kicker">Case</p>
         <h1>{entry.data.title}</h1>
-        {
-          entry.data.reviewNote && (
-            <p class="review-note">
-              <span class="field-label">Review</span>
-              {entry.data.reviewNote}
-            </p>
-          )
-        }
+        <p class="review-note">
+          <span class="field-label">Review</span>
+          {chapterReview(entry.data.slug, entry.data.reviewNote)}
+        </p>
         {
           entry.data.contentStatus === 'placeholder' && (
             <p class="notice" role="status">

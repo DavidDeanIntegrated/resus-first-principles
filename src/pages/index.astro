@@ -1,9 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import { chapterReview } from '../lib/chapter-review.ts';
 import { loadCases } from '../lib/cases.ts';
 import { listingRobots } from '../lib/publish.ts';
 
 const cases = await loadCases();
+const startingCase = cases.find(
+  (entry) => entry.data.slug === 'shock-pressure-flow' && entry.data.contentStatus === 'published',
+);
 ---
 
 <Base
@@ -15,21 +19,24 @@ const cases = await loadCases();
   <div class="page">
     <h1>Resus First Principles</h1>
     <p class="lede">
-      Each resuscitation case is split into pathophysiology principles, questions on those principles
-      (with the reasoning behind each answer), and a treatment approach whose steps point back at the
-      principles they depend on. Pages are generated ahead of time from committed files.
+      Study resuscitation through the physiology behind each decision. Each case includes questions,
+      worked reasoning, and a treatment approach linked to the principles it draws on.
     </p>
-    <p>
-      Version 1 is adult cardiac arrest, written for study against the 2025 American Heart Association
-      adult guidelines. It is not a substitute for the current guideline or a local protocol.
-    </p>
+    {startingCase && (
+      <p>
+        Start with <a href={`/cases/${startingCase.data.slug}`}>{startingCase.data.title}</a>.
+        It introduces pressure, flow, and oxygen delivery, concepts you’ll use again in septic shock
+        and the physiologically difficult airway.
+      </p>
+    )}
     <h2>Cases</h2>
     <ul class="case-list">
       {
         cases.map((entry) => (
           <li>
             <a href={`/cases/${entry.data.slug}`}>{entry.data.title}</a>
-            <span class="status">{entry.data.contentStatus}</span>
+            {entry.data.contentStatus !== 'published' && <span class="status">{entry.data.contentStatus}</span>}
+            <p class="case-review">{chapterReview(entry.data.slug, entry.data.reviewNote)}</p>
             <p>{entry.data.summary}</p>
           </li>
         ))
