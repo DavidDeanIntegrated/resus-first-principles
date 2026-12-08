@@ -2,6 +2,7 @@
 import type { ReferenceMark } from '../lib/references.ts';
 
 interface Props {
+  path?: string;
   marks?: readonly ReferenceMark[];
 }
 
@@ -14,7 +15,7 @@ const marks = Astro.props.marks ?? [];
       {marks.map((mark, index) => (
         <>
           {index > 0 ? ',' : ''}
-          <a href={`#reference-${mark.id}`} aria-label={`Reference ${mark.n}`}>
+          <a href={`${Astro.props.path ?? ''}#reference-${mark.id}`} aria-label={`Reference ${mark.n}`}>
             {mark.n}
           </a>
         </>

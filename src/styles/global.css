@@ -2329,7 +2329,37 @@ html[data-audio-player="open"] body {
 /* Tables of three or fewer columns fit a phone without a sideways scroll. */
 .data-table table:not(:has(th:nth-child(4))) { min-width: 0; }
 
+
+.chapter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+}
+.chapter-actions a, .chapter-actions button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  color: var(--accent);
+}
+.chapter-actions button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.chapter-actions [hidden] { display: none; }
+.practice-page { max-width: var(--measure); }
+.practice-page .q { margin-block: var(--s4); }
+
+
+.step-evidence { margin-block: var(--s2) var(--s3); font-size: var(--text-small); }
+.step-evidence summary { cursor: pointer; color: var(--accent); }
+
 @media print {
+  .chapter-actions { display: none; }
   .audio-player, .listen-from-here { display: none !important; }
   body { padding-bottom: 0 !important; }
 

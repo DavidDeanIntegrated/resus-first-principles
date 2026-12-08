@@ -1,6 +1,7 @@
 ---
 import PrincipleChip from './PrincipleChip.astro';
 import RefMarks from './RefMarks.astro';
+import type { TreatmentStep } from '../lib/schema.ts';
 import type { ReferenceMark } from '../lib/references.ts';
 
 interface PrincipleLink {
@@ -15,18 +16,27 @@ interface Props {
   title: string;
   action: string;
   why: string;
+  evidence?: NonNullable<TreatmentStep['evidence']> & { url: string; source: string };
   principles: PrincipleLink[];
   marks?: readonly ReferenceMark[];
 }
 
-const { id, number, title, action, why, principles, marks } = Astro.props;
+const { id, number, title, action, why, evidence, principles, marks } = Astro.props;
+const [before, after] = evidence ? action.split(evidence.claim) : [];
 ---
 
 <li class="step" id={`step-${id}`}>
   <span class="step-num" aria-hidden="true">{number}</span>
   <div class="step-body">
     <h3>{title}<RefMarks marks={marks} /></h3>
-    <p>{action}</p>
+    <p>{evidence ? <>{before}<a href={evidence.url} title={evidence.locator}>{evidence.claim}</a>{after}</> : action}</p>
+    {evidence && (
+      <details class="step-evidence">
+        <summary>Guideline source</summary>
+        <p><a href={evidence.url}>{evidence.source} · {evidence.locator}</a></p>
+        {evidence.teachingNote && <p><strong>Teaching interpretation.</strong> {evidence.teachingNote}</p>}
+      </details>
+    )}
     <p>{why}</p>
     <div class="chips">
       {

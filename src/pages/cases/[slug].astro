@@ -8,6 +8,7 @@ import ReferenceList from '../../components/ReferenceList.astro';
 import SectionPart from '../../components/SectionPart.astro';
 import TreatmentStep from '../../components/TreatmentStep.astro';
 import { hasNarration, narrationFor } from '../../lib/narration.ts';
+import { chapterPractice } from '../../lib/practice.ts';
 import { chapterReview } from '../../lib/chapter-review.ts';
 import { loadCases } from '../../lib/cases.ts';
 import { chapterRobots } from '../../lib/publish.ts';
@@ -42,6 +43,7 @@ const causeNames: Record<string, string> = {};
 for (const principle of entry.data.principles) {
   for (const cause of principle.causes ?? []) causeNames[cause.id] = cause.name;
 }
+const sources = new Map(entry.data.references?.map((reference) => [reference.id, reference]));
 const parts = sectionTree(entry.data.principles);
 const numeralRecord = Object.fromEntries(numerals);
 ---
@@ -71,6 +73,10 @@ const numeralRecord = Object.fromEntries(numerals);
           )
         }
         <p class="lede">{entry.data.summary}</p>
+        <div class="chapter-actions">
+          {chapterPractice[entry.data.slug] && <a href={`/practice/${entry.data.slug}/`}>Try a case</a>}
+          {hasNarration(entry.data.slug) && <button type="button" data-audio-start hidden>Listen to chapter</button>}
+        </div>
       </section>
 
       {
@@ -112,24 +118,28 @@ const numeralRecord = Object.fromEntries(numerals);
         <ManagementOverview steps={entry.data.treatmentApproach} />
         <ol class="steps">
           {
-            entry.data.treatmentApproach.map((step, index) => (
-              <TreatmentStep
-                id={step.id}
-                number={index + 1}
-                title={step.title}
-                action={step.action}
-                why={step.why}
-                marks={marksFor(step.refs, numbers)}
-                principles={step.principleIds.map((principleId) => {
-                  const meta = principleMeta.get(principleId);
-                  return {
-                    href: meta?.href ?? `#principle-${principleId}`,
-                    numeral: meta?.numeral ?? principleId,
-                    title: meta?.title ?? principleId,
-                  };
-                })}
-              />
-            ))
+            entry.data.treatmentApproach.map((step, index) => {
+              const reference = step.evidence && sources.get(step.evidence.referenceId);
+              return (
+                <TreatmentStep
+                  id={step.id}
+                  number={index + 1}
+                  title={step.title}
+                  action={step.action}
+                  evidence={step.evidence && reference ? { ...step.evidence, url: reference.url, source: reference.label } : undefined}
+                  why={step.why}
+                  marks={marksFor(step.refs, numbers)}
+                  principles={step.principleIds.map((principleId) => {
+                    const meta = principleMeta.get(principleId);
+                    return {
+                      href: meta?.href ?? `#principle-${principleId}`,
+                      numeral: meta?.numeral ?? principleId,
+                      title: meta?.title ?? principleId,
+                    };
+                  })}
+                />
+              );
+            })
           }
         </ol>
       </div>

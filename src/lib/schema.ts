@@ -173,6 +173,12 @@ export const treatmentStepSchema = z.object({
   id: idSchema,
   title: textSchema,
   action: textSchema,
+  evidence: z.object({
+    claim: textSchema,
+    referenceId: idSchema,
+    locator: textSchema,
+    teachingNote: textSchema.optional(),
+  }).optional(),
   why: textSchema,
   principleIds: z.array(idSchema).min(1),
   refs: refsSchema.optional(),
@@ -622,6 +628,16 @@ export const caseSchema = z
     });
     value.treatmentApproach.forEach((step, index) => {
       checkRefs(step.refs, ['treatmentApproach', index, 'refs']);
+      if (step.evidence) {
+        if (!referenceIds.has(step.evidence.referenceId)) {
+          ctx.addIssue({ code: 'custom', path: ['treatmentApproach', index, 'evidence', 'referenceId'],
+            message: `Unknown evidence reference "${step.evidence.referenceId}" for "${step.id}"` });
+        }
+        if (step.action.split(step.evidence.claim).length !== 2) {
+          ctx.addIssue({ code: 'custom', path: ['treatmentApproach', index, 'evidence', 'claim'],
+            message: `The cited claim must occur exactly once in the action for "${step.id}"` });
+        }
+      }
     });
 
     const anchors = anchorIds(value);

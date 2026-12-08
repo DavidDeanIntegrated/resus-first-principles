@@ -43,6 +43,7 @@ function wirePlayer(
   let position = 0;
   let resumeAt = 0;
   let advancing = false;
+  let mediaSessionRegistered = false;
   let lastPersist = 0;
 
   const saved = readResume(narration);
@@ -53,10 +54,17 @@ function wirePlayer(
   }
 
   document.documentElement.setAttribute('data-audio', 'available');
-  registerMediaSession();
+  const start = document.querySelector<HTMLButtonElement>('[data-audio-start]');
+  let opener: HTMLElement | null = null;
+  if (start) {
+    start.hidden = false;
+    start.addEventListener('click', () => {
+      opener = start;
+      if (player.dataset.state === 'playing') toggle.focus();
+      else beginPlayback();
+    });
+  }
   render();
-  openPlayer('paused');
-  syncBarHeight();
 
   document.addEventListener('click', (event) => {
     const target = event.target;
@@ -64,7 +72,10 @@ function wirePlayer(
     const listen = target.closest<HTMLElement>('[data-audio-listen]');
     if (listen) {
       const anchor = listen.getAttribute('data-audio-anchor');
-      if (anchor) listenFrom(anchor);
+      if (anchor) {
+        opener = listen;
+        listenFrom(anchor);
+      }
       return;
     }
     const control = target.closest<HTMLElement>('[data-audio-action]');
@@ -119,6 +130,7 @@ function wirePlayer(
     if (srcMatches() && Number.isFinite(audio.currentTime)) position = audio.currentTime;
     resumeAt = position;
     openPlayer('paused');
+    render();
     persist();
     updatePositionState();
     setPlaybackState('paused');
@@ -144,7 +156,9 @@ function wirePlayer(
     beginPlayback();
   });
 
-  window.addEventListener('pagehide', persist);
+  window.addEventListener('pagehide', () => {
+    if (player.dataset.state !== 'idle') persist();
+  });
   window.addEventListener('resize', syncBarHeight);
   window.addEventListener('load', syncBarHeight);
   document.fonts?.ready.then(() => syncBarHeight()).catch(() => undefined);
@@ -177,6 +191,7 @@ function wirePlayer(
     player.hidden = true;
     document.documentElement.removeAttribute('data-audio-player');
     audio.pause();
+    opener?.focus({ preventScroll: true });
     render();
     persist();
     setPlaybackState('paused');
@@ -214,6 +229,10 @@ function wirePlayer(
   }
 
   function beginPlayback(): void {
+    if (!mediaSessionRegistered) {
+      registerMediaSession();
+      mediaSessionRegistered = true;
+    }
     const url = absoluteSrc(narration, tracks[index].filename);
     if (audio.currentSrc !== url) {
       advancing = true;
@@ -244,6 +263,11 @@ function wirePlayer(
   function render(): void {
     const track = tracks[index];
     const duration = displayedDuration(track);
+    if (start) {
+      const label = player.dataset.state === 'playing' ? 'Go to audio player'
+        : index > 0 || position > 0 ? 'Resume narration' : 'Listen to chapter';
+      if (start.textContent !== label) start.textContent = label;
+    }
     const headingChanged = title.textContent !== track.heading;
     title.textContent = track.heading;
     if (narrator) {
