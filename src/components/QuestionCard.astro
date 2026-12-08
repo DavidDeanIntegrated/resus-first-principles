@@ -18,6 +18,7 @@ interface Props {
   misconception?: ProseText;
   missingData?: ProseText;
   marks?: readonly ReferenceMark[];
+  referencePath?: string;
   buildsOnHref: string;
   buildsOnNumeral: string;
   buildsOnTitle: string;
@@ -62,8 +63,9 @@ const parts: Array<{ key: string; label: string; text?: ProseText }> = [
     </div>
     <p class="q-stem" id={`question-stem-${id}`}>
       {prompt}
-      <RefMarks marks={marks} />
+      <RefMarks marks={marks} path={Astro.props.referencePath} />
     </p>
+    <slot name="prompt" />
   </div>
   <div class="reveal-row">
     <p class="commit">Commit to an answer before revealing.</p>
@@ -116,6 +118,7 @@ const parts: Array<{ key: string; label: string; text?: ProseText }> = [
           <Explanation buildsOnHref={buildsOnHref} buildsOnNumeral={buildsOnNumeral} buildsOnTitle={buildsOnTitle} />
         )
       }
+      <slot />
     </details>
   </div>
 </article>

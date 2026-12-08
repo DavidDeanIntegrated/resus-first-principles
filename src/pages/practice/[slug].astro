@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import QuestionCard from '../../components/QuestionCard.astro';
+import { loadCases } from '../../lib/cases.ts';
+import { practicePages } from '../../lib/practice.ts';
+import { marksFor, referenceNumbers } from '../../lib/references.ts';
+import { sectionNumerals } from '../../lib/roman.ts';
+
+export async function getStaticPaths() {
+  const cases = await loadCases();
+  return practicePages(cases.map((entry) => entry.data)).map((page) => ({
+    params: { slug: page.slug }, props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { chapter, questionId } = page;
+const section = chapter.principles.find((part) => part.questions.some((q) => q.id === questionId));
+const question = section?.questions.find((q) => q.id === questionId);
+if (!section || !question) throw new Error(`Practice "${page.slug}" needs question "${questionId}" in "${chapter.slug}"`);
+const chapterPath = `/cases/${chapter.slug}/`;
+---
+
+<Base title={page.title} description={question.prompt} noindex={chapter.contentStatus === 'draft'}>
+  <div class="page practice-page">
+    <a href={chapterPath}>{chapter.title}</a>
+    <h1>{page.title}</h1>
+    {page.context && <p>{page.context}</p>}
+    <QuestionCard
+      {...question}
+      label={page.label}
+      marks={marksFor(question.refs, referenceNumbers(chapter.references))}
+      referencePath={chapterPath}
+      buildsOnHref={`${chapterPath}#principle-${section.id}`}
+      buildsOnNumeral={sectionNumerals(chapter.principles).get(section.id)?.label ?? ''}
+      buildsOnTitle={section.title}
+    >
+      {page.task && <p slot="prompt">{page.task}</p>}
+      {page.debrief && <p>{page.debrief}</p>}
+      {page.next && <p><a href={`/practice/${page.next.slug}/`}>{page.next.label} →</a></p>}
+    </QuestionCard>
+  </div>
+</Base>

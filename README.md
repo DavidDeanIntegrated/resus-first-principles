@@ -62,6 +62,12 @@ Adult cardiac arrest declares `pressure-gradient` and `compression-pause` (plain
 
 `src/lib/schema.ts` is the Zod schema. `npm run validate` checks every topic module against it, including principle links and reference ids. `astro build` runs that check first (`prebuild`) and the Astro content collection validates the same schema again, so a malformed file fails the build and CI.
 
+### Practice cases and treatment sources
+
+Each “Try a case” entry selects an existing question by ID in `src/lib/practice.ts`. The practice route reads the prompt, answer, and reasoning from its chapter. Add context there when a question refers to a patient introduced earlier. Follow-up exercises become available after the learner opens the answer.
+
+For a treatment action, an optional `evidence` entry identifies the exact `claim`, a chapter `referenceId`, and a `locator` naming the source panel or recommendation. A `teachingNote` can explain a practical interpretation. Validation flags a missing reference or an ambiguous or outdated quotation. These annotations are available to the physician reviewing the chapter.
+
 ### Physician review
 
 Edit the clinical text in `src/content/cases/<slug>.json`. In adult cardiac arrest, edit the `text` of a named paragraph and keep its `id` with it if it moves. The inline figure follows that ID. Build the site to see the result. An unmatched figure anchor or a referenced diagram without a renderer stops the build.
